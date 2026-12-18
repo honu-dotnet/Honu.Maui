@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<honu:EntityListPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:honu="http://schemas.slachta.eu/honu/maui"
+                     xmlns:local="clr-namespace:Honu.Maui.Sample"
+                     x:Class="Honu.Maui.Sample.CustomerListPage"
+                     EmptyView="No customers">
+    <honu:EntityListPage.ItemTemplate>
+        <DataTemplate x:DataType="local:Customer">
+            <Grid Padding="16,10" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
+                <Label Grid.Row="1" Text="{Binding Email}" FontSize="12" TextColor="Gray" />
+                <Label Grid.Column="1" Grid.RowSpan="2" Text="{Binding City}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+    </honu:EntityListPage.ItemTemplate>
+</honu:EntityListPage>

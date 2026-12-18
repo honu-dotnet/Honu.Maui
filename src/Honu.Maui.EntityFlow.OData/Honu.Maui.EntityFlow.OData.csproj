@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>OData data adapter (PanoramicData.OData.Client) for Honu.Maui.EntityFlow.</Description>
+		<PackageTags>maui;workflow;odata</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Honu.Maui.EntityFlow\Honu.Maui.EntityFlow.csproj" />
+		<PackageReference Include="PanoramicData.OData.Client" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:honu="http://schemas.slachta.eu/honu/maui"
+             xmlns:local="clr-namespace:Honu.Maui.Sample"
+             x:Class="Honu.Maui.Sample.ProductDetailPage"
+             x:DataType="local:ProductDetailViewModel"
+             Title="{Binding ModelInstance.Name}">
+    <VerticalStackLayout Padding="16,8">
+        <honu:DetailItem Title="Code" Text="{Binding ModelInstance.Code}" />
+        <honu:DetailItem Title="Price" Text="{Binding ModelInstance.Price, StringFormat='{0:N2} Kč'}" />
+    </VerticalStackLayout>
+</ContentPage>

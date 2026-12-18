@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Honu.Maui.Sample"
+             x:Class="Honu.Maui.Sample.NotePage"
+             x:DataType="local:NoteViewModel"
+             Title="Note">
+    <VerticalStackLayout Padding="24" Spacing="16">
+        <Label Text="Write something and try to go back." />
+        <Editor Text="{Binding Text}" HeightRequest="120" Placeholder="Note" />
+    </VerticalStackLayout>
+</ContentPage>

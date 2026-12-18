@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>Core of Honu for .NET MAUI, with no dependency beyond MAUI: a navigation service with an interceptor pipeline, navigate-for-result and back guards (NavigationPage and Shell), and reactive, declarative toolbar items independent of any view-model base class; a multi-step wizard control.</Description>
+		<PackageTags>maui;navigation;shell;toolbar;wizard;mvvm;ios;android</PackageTags>
+		<IsAotCompatible>true</IsAotCompatible>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" />
+	</ItemGroup>
+
+</Project>

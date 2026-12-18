@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:honu="http://schemas.slachta.eu/honu/maui"
+             xmlns:local="clr-namespace:Honu.Maui.Sample"
+             x:Class="Honu.Maui.Sample.OrderWizardPage"
+             x:DataType="local:OrderWizardViewModel"
+             Title="New order">
+    <Grid RowDefinitions="*,Auto" Padding="16">
+        <honu:WizardControl ShowStepTitle="True" FinishText="Create order"
+                            NavigatingCommand="{Binding NavigatingCommand}" FinishCommand="{Binding FinishCommand}">
+            <honu:WizardControl.Steps>
+                <honu:WizardStep StepId="{x:Static local:OrderWizardViewModel.CustomerStep}" Title="Customer">
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="{Binding Customer.Name, FallbackValue='No customer'}" FontSize="20" />
+                        <Button Text="Pick…" Command="{Binding PickCustomerCommand}" />
+                    </VerticalStackLayout>
+                </honu:WizardStep>
+                <honu:WizardStep StepId="delivery" Title="Delivery">
+                    <HorizontalStackLayout Spacing="8">
+                        <Switch IsToggled="{Binding IsDelivered}" />
+                        <Label Text="Deliver to an address" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </honu:WizardStep>
+
+                <!-- Stays among the steps; Next and Back pass over it. -->
+                <honu:WizardStep StepId="{x:Static local:OrderWizardViewModel.AddressStep}" Title="Address" IsSkipped="{Binding IsCollected}">
+                    <Entry Text="{Binding Address}" Placeholder="Street, city" VerticalOptions="Start" />
+                </honu:WizardStep>
+                <honu:WizardStep StepId="summary" Title="Summary">
+                    <Label Text="{Binding Summary}" />
+                </honu:WizardStep>
+            </honu:WizardControl.Steps>
+        </honu:WizardControl>
+        <Label Grid.Row="1" Text="{Binding Problem}" TextColor="DarkOrange" />
+    </Grid>
+</ContentPage>

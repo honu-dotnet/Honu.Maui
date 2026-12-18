@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>Popups for Honu.Maui on CommunityToolkit.Maui: a dialog that returns a result and a wait form for long operations.</Description>
+		<PackageTags>maui;popup;dialog;modal;loading;mvvm</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Honu.Maui.Core\Honu.Maui.Core.csproj" />
+		<PackageReference Include="CommunityToolkit.Maui" />
+	</ItemGroup>
+
+</Project>

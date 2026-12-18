@@ -1,0 +1,45 @@
+<Project>
+	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+	<!-- Settings common to the packages. A project adds only its description, tags and dependencies. -->
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Authors>Jiří Šlachta</Authors>
+		<Copyright>Copyright (c) 2026 Jiří Šlachta</Copyright>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/honu-dotnet/Honu.Maui</PackageProjectUrl>
+		<PackageReleaseNotes>https://github.com/honu-dotnet/Honu.Maui/releases</PackageReleaseNotes>
+		<!-- The repository README is shared by all packages; nuget.org does not resolve relative links in it. -->
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>icon.png</PackageIcon>
+		<!-- Repository URL and commit, taken from git by Source Link. -->
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<!-- Symbols go to a separate .snupkg. -->
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="/" Visible="false" />
+		<None Include="$(MSBuildThisFileDirectory)../icon.png" Pack="true" PackagePath="/" Visible="false" />
+	</ItemGroup>
+
+	<Import Project="..\targets\version.targets" />
+
+	<!--
+		version.targets adds its packages with an inline Version, which central package management rejects (NU1008).
+		VersionOverride keeps version.targets the single source of these versions.
+	-->
+	<ItemGroup>
+		<PackageReference Update="GitInfo;ThisAssembly.AssemblyInfo;MSBuilder.GenerateAssemblyInfo" VersionOverride="%(Version)" Version="" />
+	</ItemGroup>
+</Project>

@@ -1,0 +1,186 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+	<ItemGroup>
+		<PackageReference Include="GitInfo" Version="3.6.1">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="ThisAssembly.AssemblyInfo" Version="2.1.2">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="MSBuilder.GenerateAssemblyInfo" Version="0.2.2" PrivateAssets="All" />
+	</ItemGroup>
+
+	<!-- GitInfo settings -->
+	<PropertyGroup>
+		<GitTagRegex Condition="'$(GitTagRegex)' == ''">v*</GitTagRegex>
+		<GitInfoReportImportance>high</GitInfoReportImportance>
+	</PropertyGroup>
+
+	<!-- MSBuild target dependencies -->
+	<PropertyGroup>
+		<CoreCompileDependsOn>
+			SetVersions;
+			$(CoreCompileDependsOn);
+		</CoreCompileDependsOn>
+		<GenerateNuspecDependsOn>
+			SetVersions;
+			$(GenerateNuspecDependsOn);
+		</GenerateNuspecDependsOn>
+		<GetPackageVersionDependsOn>
+			SetVersions;
+			$(GetPackageVersionDependsOn);
+		</GetPackageVersionDependsOn>
+		<SetVersionsBefore>
+			GetAssemblyVersion;
+			$(SetVersionsBefore);
+		</SetVersionsBefore>
+		<SetVersionsDependsOn>
+			GitInfo;
+			GitVersion;
+			$(SetVersionsDependsOn);
+		</SetVersionsDependsOn>
+		<SetGitInfoPropsBefore>
+			GitInfo;
+			GitVersion;
+		</SetGitInfoPropsBefore>
+	</PropertyGroup>
+
+	<!--
+		IsCI (the IS_CI variable) and ContinuousIntegrationBuild are set in the root Directory.Build.props:
+		here, in a .targets file, ContinuousIntegrationBuild would come too late.
+	-->
+
+	<Target Name="SetVersions" BeforeTargets="$(SetVersionsBefore)" DependsOnTargets="$(SetVersionsDependsOn)">
+		<PropertyGroup>
+			<!--
+				Branch and commit.
+
+				GitInfo owns GitBranch and GitCommit. When they are passed with /p: as global
+				MSBuild properties, GitInfo cannot set them, its own computation ends up with
+				empty values and the build fails with MSB4186 inside GitInfo.targets.
+				Hence our own names, which GitInfo does not know: CI supplies the values through
+				them, otherwise the values computed by GitInfo are used.
+			-->
+			<CiBranch Condition="'$(CiBranch)' == ''">$(CI_COMMIT_BRANCH)</CiBranch>
+			<CiBranch Condition="'$(CiBranch)' == ''">$(GitBranch)</CiBranch>
+			<CiBranch Condition="'$(CiBranch)' == ''">local-branch</CiBranch>
+
+			<CiCommit Condition="'$(CiCommit)' == ''">$(CI_COMMIT_SHORT_SHA)</CiCommit>
+			<CiCommit Condition="'$(CiCommit)' == ''">$(GitCommit)</CiCommit>
+			<CiCommit Condition="'$(CiCommit)' == ''">local-commit</CiCommit>
+
+			<!-- Sanitized branch name -->
+			<BranchCustom>$([System.Text.RegularExpressions.Regex]::Replace($(CiBranch), "[^a-zA-Z0-9_-]", "-"))</BranchCustom>
+
+			<!-- Whether this is a CI tag build; the branch then has the form tags/{tag} -->
+			<IsTagBuild>false</IsTagBuild>
+			<IsTagBuild Condition="$(CiBranch.StartsWith('tags/'))">true</IsTagBuild>
+
+			<!-- Branch kinds -->
+			<IsMainBranch>false</IsMainBranch>
+			<IsMainBranch Condition="'$(CiBranch)' == 'main'">true</IsMainBranch>
+			<IsReleaseBranch>false</IsReleaseBranch>
+			<IsReleaseBranch Condition="$(CiBranch.StartsWith('release'))">true</IsReleaseBranch>
+			<IsHotfixBranch>false</IsHotfixBranch>
+			<IsHotfixBranch Condition="$(CiBranch.StartsWith('hotfix'))">true</IsHotfixBranch>
+
+			<!--
+				Number of commits since the last tag.
+
+				GitInfo sets GitCommits itself and overwrites /p:GitCommits= from the command
+				line, so CI cannot pass the value through it. GitInfo does not own
+				CommitsSinceTag: when CI supplies it (computed in the pipeline with git rev-list),
+				it is used, otherwise it falls back to the value computed by GitInfo.
+			-->
+			<CommitsSinceTag Condition="'$(CommitsSinceTag)' == ''">$(GitCommits)</CommitsSinceTag>
+
+			<!-- Version -->
+			<!-- Base build number = number of commits since the last tag -->
+			<BuildNumber>$(CommitsSinceTag)</BuildNumber>
+
+			<!--
+				On branches other than main and release, and outside tag builds, add 1000 to
+				avoid collisions with official builds (releases and snapshots on main/release).
+			-->
+			<BuildNumber Condition="'$(IsMainBranch)' != 'true'
+								and '$(IsReleaseBranch)' != 'true'
+								and '$(IsTagBuild)' != 'true'">$([MSBuild]::Add($(CommitsSinceTag), 1000))</BuildNumber>
+
+			<!--
+				The base version from the tag: major.minor.patch and the label (what follows the dash).
+
+				Outside a tag build this is what GitInfo found (the nearest v* tag). A tag build reads the
+				name of the tag that started it: one commit can have two tags (v1.0.0-preview.2 and then
+				v1.0.0) and git describe could return either.
+			-->
+			<VerMajor>$(GitBaseVersionMajor)</VerMajor>
+			<VerMinor>$(GitBaseVersionMinor)</VerMinor>
+			<VerPatch>$(GitBaseVersionPatch)</VerPatch>
+			<VerLabel>$(GitSemVerLabel)</VerLabel>
+
+			<CiTag Condition="'$(IsTagBuild)' == 'true'">$(CiBranch.Substring(5))</CiTag>
+			<CiTagPattern>^v(?&lt;MAJOR&gt;\d+)\.(?&lt;MINOR&gt;\d+)\.(?&lt;PATCH&gt;\d+)(?:-(?&lt;LABEL&gt;[0-9A-Za-z.-]+))?$</CiTagPattern>
+			<IsValidCiTag>false</IsValidCiTag>
+			<IsValidCiTag Condition="'$(CiTag)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch($(CiTag), $(CiTagPattern)))">true</IsValidCiTag>
+			<VerMajor Condition="'$(IsValidCiTag)' == 'true'">$([System.Text.RegularExpressions.Regex]::Match($(CiTag), $(CiTagPattern)).Groups['MAJOR'].Value)</VerMajor>
+			<VerMinor Condition="'$(IsValidCiTag)' == 'true'">$([System.Text.RegularExpressions.Regex]::Match($(CiTag), $(CiTagPattern)).Groups['MINOR'].Value)</VerMinor>
+			<VerPatch Condition="'$(IsValidCiTag)' == 'true'">$([System.Text.RegularExpressions.Regex]::Match($(CiTag), $(CiTagPattern)).Groups['PATCH'].Value)</VerPatch>
+			<VerLabel Condition="'$(IsValidCiTag)' == 'true'">$([System.Text.RegularExpressions.Regex]::Match($(CiTag), $(CiTagPattern)).Groups['LABEL'].Value)</VerLabel>
+
+			<!--
+				The patch that snapshots target.
+
+				After a stable tag (no label) snapshots target the NEXT patch, so they do not sort below
+				the version already released: 1.0.0 < 1.0.1-dev.3. After a preview tag the patch stays and
+				snapshots continue behind that preview: 1.0.0-preview.2.5 < 1.0.0.
+			-->
+			<NextPatch>$(VerPatch)</NextPatch>
+			<NextPatch Condition="'$(VerLabel)' == '' and '$(CommitsSinceTag)' != '0'">$([MSBuild]::Add($(VerPatch), 1))</NextPatch>
+
+			<!--
+				NOTE: a property value must be on one line. MSBuild does not trim whitespace in
+				a value, so a multi-line value produces a version with line breaks and tabs.
+			-->
+
+			<!-- Snapshot version on other branches: major.minor.patch.BuildNumber-Branch.Commit -->
+			<Version>$(VerMajor).$(VerMinor).$(NextPatch).$(BuildNumber)-$(BranchCustom).$(CiCommit)</Version>
+
+			<!--
+				On main, release branches and in tag builds the tag decides the kind of version:
+
+				  tag v1.0.0-preview.1, exactly on the tag   1.0.0-preview.1      preview
+				  N commits after v1.0.0-preview.1           1.0.0-preview.1.N    snapshot of the preview
+				  tag v1.0.0, exactly on the tag             1.0.0                stable release
+				  N commits after v1.0.0                     1.0.1-dev.N          snapshot of the next version
+
+				Order in SemVer / NuGet:
+				  1.0.0-preview.1 < 1.0.0-preview.1.N < 1.0.0-preview.2 < 1.0.0 < 1.0.1-dev.N
+				  ("dev" sorts before "preview", so 1.0.1-dev.N < 1.0.1-preview.1)
+
+				The first preview tag opens a new line, e.g. v1.1.0-preview.1.
+			-->
+			<IsOfficialBuild>false</IsOfficialBuild>
+			<IsOfficialBuild Condition="'$(IsMainBranch)' == 'true' or '$(IsReleaseBranch)' == 'true' or '$(IsTagBuild)' == 'true'">true</IsOfficialBuild>
+
+			<Version Condition="'$(IsOfficialBuild)' == 'true' and '$(CommitsSinceTag)' == '0' and '$(VerLabel)' == ''">$(VerMajor).$(VerMinor).$(VerPatch)</Version>
+			<Version Condition="'$(IsOfficialBuild)' == 'true' and '$(CommitsSinceTag)' == '0' and '$(VerLabel)' != ''">$(VerMajor).$(VerMinor).$(VerPatch)-$(VerLabel)</Version>
+			<Version Condition="'$(IsOfficialBuild)' == 'true' and '$(CommitsSinceTag)' != '0' and '$(VerLabel)' != ''">$(VerMajor).$(VerMinor).$(VerPatch)-$(VerLabel).$(CommitsSinceTag)</Version>
+			<Version Condition="'$(IsOfficialBuild)' == 'true' and '$(CommitsSinceTag)' != '0' and '$(VerLabel)' == ''">$(VerMajor).$(VerMinor).$(NextPatch)-dev.$(CommitsSinceTag)</Version>
+
+			<!-- NuGet and assembly metadata -->
+			<PackageVersion>$(Version)</PackageVersion>
+			<RepositoryBranch>$(CiBranch)</RepositoryBranch>
+			<RepositoryCommit>$(CiCommit)</RepositoryCommit>
+			<SourceRevisionId>$(CiBranch) $(CiCommit)</SourceRevisionId>
+			<AssemblyInformationalVersion>$(Version)</AssemblyInformationalVersion>
+
+			<GitDefaultBranch>main</GitDefaultBranch>
+			<GitIgnoreBranchVersion>true</GitIgnoreBranchVersion>
+			<GitIgnoreTagVersion>true</GitIgnoreTagVersion>
+			<GitVersion>false</GitVersion>
+		</PropertyGroup>
+	</Target>
+
+</Project>

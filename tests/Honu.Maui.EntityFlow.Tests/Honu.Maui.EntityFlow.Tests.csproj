@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Honu.Maui.EntityFlow\Honu.Maui.EntityFlow.csproj" />
+		<Compile Include="..\Shared\Navigation\*.cs" Link="Shared\%(Filename)%(Extension)" />
+	</ItemGroup>
+</Project>

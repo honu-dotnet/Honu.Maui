@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Honu.Maui.Sample"
+             x:Class="Honu.Maui.Sample.CustomerEditPage"
+             x:DataType="local:CustomerEditViewModel"
+             Title="{Binding Title}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label Text="Name" Style="{StaticResource FieldCaption}" />
+            <Entry Text="{Binding ModelInstance.Name}" />
+            <Label Text="Email" Style="{StaticResource FieldCaption}" />
+            <Entry Text="{Binding ModelInstance.Email}" Keyboard="Email" />
+            <Label Text="Phone" Style="{StaticResource FieldCaption}" />
+            <Entry Text="{Binding ModelInstance.Phone}" Keyboard="Telephone" />
+            <Label Text="Web" Style="{StaticResource FieldCaption}" />
+            <Entry Text="{Binding ModelInstance.Web}" Keyboard="Url" />
+            <Label Text="City" Style="{StaticResource FieldCaption}" />
+            <Entry Text="{Binding ModelInstance.City}" />
+            <HorizontalStackLayout Spacing="8">
+                <Switch IsToggled="{Binding ModelInstance.IsActive}" />
+                <Label Text="Active" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label Text="Unsaved changes" IsVisible="{Binding IsChangedRecord}" FontSize="12" TextColor="DarkOrange" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

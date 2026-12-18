@@ -1,0 +1,10 @@
+<Project>
+	<!--
+		MAUI turns the trim analyzer off in its own .targets unless the project is published with full trimming, which a
+		library never is. This file is evaluated after them; in Directory.Build.props the setting would be lost.
+	-->
+	<PropertyGroup Condition="'$(IsAotCompatible)' == 'true'">
+		<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+		<SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+	</PropertyGroup>
+</Project>

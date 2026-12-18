@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Honu.Maui.Sample"
+             x:Class="Honu.Maui.Sample.RatingPage"
+             x:DataType="local:RatingViewModel"
+             Title="Rate us">
+    <VerticalStackLayout Padding="24" Spacing="16">
+        <Label Text="Pick a number, or go back without an answer." />
+        <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Ratings}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="x:Int32">
+                    <Button Text="{Binding}" CommandParameter="{Binding}"
+                            Command="{Binding RateCommand, Source={RelativeSource AncestorType={x:Type local:RatingViewModel}}, x:DataType=local:RatingViewModel}" />
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</ContentPage>

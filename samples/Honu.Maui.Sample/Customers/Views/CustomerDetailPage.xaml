@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:honu="http://schemas.slachta.eu/honu/maui"
+             xmlns:local="clr-namespace:Honu.Maui.Sample"
+             x:Class="Honu.Maui.Sample.CustomerDetailPage"
+             x:DataType="local:CustomerDetailViewModel"
+             Title="{Binding ModelInstance.Name}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,8">
+            <honu:ClickableDetailItem Title="Email" Text="{Binding ModelInstance.Email}" TapAction="Email" />
+            <honu:ClickableDetailItem Title="Phone" Text="{Binding ModelInstance.Phone}" TapAction="Phone" />
+            <honu:ClickableDetailItem Title="Web" Text="{Binding ModelInstance.Web}" TapAction="Uri" />
+            <honu:DetailItem Title="City" Text="{Binding ModelInstance.City}" />
+            <honu:ClickableDetailItem Title="Orders" Text="Show orders of this customer" Command="{Binding ShowOrdersCommand}" />
+            <Label Text="Active" Style="{StaticResource FieldCaption}" />
+            <CheckBox IsChecked="{Binding ModelInstance.IsActive, Mode=OneWay}" IsEnabled="False" HorizontalOptions="Start" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

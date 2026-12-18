@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>List / detail / edit entity workflow for .NET MAUI on top of Honu.Maui.Core, with its controls: an infinite-scrolling entity list, detail items and interactive labels (phone, email, link, related entity detail).</Description>
+		<PackageTags>maui;workflow;crud;mvvm;controls;infinite-scrolling;ios;android</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Honu.Maui.Core\Honu.Maui.Core.csproj" />
+		<PackageReference Include="CommunityToolkit.Mvvm" />
+	</ItemGroup>
+
+</Project>

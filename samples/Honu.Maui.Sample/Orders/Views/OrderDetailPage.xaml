@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:honu="http://schemas.slachta.eu/honu/maui"
+             xmlns:local="clr-namespace:Honu.Maui.Sample"
+             x:Class="Honu.Maui.Sample.OrderDetailPage"
+             x:DataType="local:OrderDetailViewModel"
+             Title="{Binding ModelInstance.Number}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,8">
+            <!-- Tapping the customer opens its detail. -->
+            <honu:ClickableDetailItem Title="Customer" Text="{Binding ModelInstance.CustomerName}"
+                                      TapAction="ShowDetail" Entity="{Binding Customer}" />
+            <honu:DetailItem Title="Delivery" Text="{Binding ModelInstance.DeliveryAddress}" />
+            <honu:DetailItem Title="Date" Text="{Binding ModelInstance.Date, StringFormat='{0:d}'}" />
+            <honu:DetailItem Title="Total" Text="{Binding ModelInstance.Total, StringFormat='{0:N2} Kč'}" />
+            <Label Text="This order is closed and cannot be edited." IsVisible="{Binding IsClosed}" TextColor="DarkOrange" Margin="0,16,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

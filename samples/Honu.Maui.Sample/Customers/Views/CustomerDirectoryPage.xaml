@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:honu="http://schemas.slachta.eu/honu/maui"
+             xmlns:local="clr-namespace:Honu.Maui.Sample"
+             x:Class="Honu.Maui.Sample.CustomerDirectoryPage"
+             x:DataType="local:CustomerDirectoryViewModel"
+             Title="{Binding PageTitle}">
+    <Grid RowDefinitions="Auto,*">
+        <Label Text="Swipe a row to the left for its actions." Style="{StaticResource Hint}" Margin="16,8" />
+
+        <!-- EntityListView is the list of EntityListPage; use it when the page has other content as well. -->
+        <honu:EntityListView Grid.Row="1" ShowSearch="False" CountFormat="{}{0} people" EmptyView="Nobody here">
+            <honu:EntityListView.ItemTemplate>
+                <DataTemplate x:DataType="local:Customer">
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="On / off" BackgroundColor="{StaticResource Primary}"
+                                           Command="{Binding ToggleActiveCommand, Source={RelativeSource AncestorType={x:Type local:CustomerDirectoryViewModel}}, x:DataType=local:CustomerDirectoryViewModel}"
+                                           CommandParameter="{Binding}" />
+                                <SwipeItem Text="Delete" BackgroundColor="DarkRed"
+                                           Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type local:CustomerDirectoryViewModel}}, x:DataType=local:CustomerDirectoryViewModel}"
+                                           CommandParameter="{Binding}" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Grid Padding="16,10" ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding Name}" FontSize="16" />
+                            <Label Grid.Column="1" Text="inactive" Style="{StaticResource Hint}" VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                        <Setter Property="Text" Value="active" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </SwipeView>
+                </DataTemplate>
+            </honu:EntityListView.ItemTemplate>
+        </honu:EntityListView>
+    </Grid>
+</ContentPage>

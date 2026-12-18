@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Honu.Maui.Popups\Honu.Maui.Popups.csproj" />
+		<Compile Include="..\Shared\Navigation\SingleWindowApplication.cs" Link="Shared\SingleWindowApplication.cs" />
+	</ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>DevExpress XPO data adapter for Honu.Maui.EntityFlow.</Description>
+		<PackageTags>maui;workflow;xpo;devexpress</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Honu.Maui.EntityFlow\Honu.Maui.EntityFlow.csproj" />
+		<PackageReference Include="DevExpress.Xpo" />
+		<PackageReference Include="System.Security.Cryptography.Pkcs" />
+	</ItemGroup>
+
+</Project>

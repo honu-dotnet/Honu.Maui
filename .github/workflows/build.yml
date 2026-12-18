@@ -1,0 +1,148 @@
+name: Build
+
+# Shared by ci.yml and publish.yml so the two never drift apart. Not triggerable on its own -
+# it has no push, pull_request or workflow_dispatch trigger, so it does not clutter the
+# Actions list with a runnable entry.
+on:
+  workflow_call:
+    outputs:
+      version:
+        description: Package version produced by this build.
+        value: ${{ jobs.build.outputs.version }}
+      prerelease:
+        description: Whether that version carries a prerelease label.
+        value: ${{ jobs.build.outputs.prerelease }}
+
+env:
+  # The root Directory.Build.props reads this (IsCI, ContinuousIntegrationBuild).
+  IS_CI: 'true'
+  CONFIGURATION: Release
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  # Builds the packages, runs the headless tests against them and packs what ships. The sample
+  # app is not built here: it needs the platform workloads and is not shipped (see ci.yml).
+  build:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+      prerelease: ${{ steps.pack.outputs.prerelease }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # GitInfo derives the base version from the nearest v* tag, so the full history and
+          # the tags have to be there. The default shallow checkout would silently yield 0.0.0.
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      # The libraries target plain net11.0, but UseMaui needs the MAUI SDK, which comes with a
+      # workload. maui-android is the one supported on Linux.
+      - name: Install the MAUI workload
+        run: dotnet workload install maui-android
+
+      - name: Environment
+        run: dotnet --info
+
+      # The version properties are MSBuild *global* properties, so they are part of a project's
+      # identity. Passing them to some commands and not others would build the packages twice
+      # and leave the second, differently stamped copy in the output. Keep them identical
+      # across build, test and pack, and let test and pack reuse this build (--no-build).
+      #
+      # CiBranch / CiCommit / CommitsSinceTag rather than GitBranch / GitCommit / GitCommits:
+      # GitInfo owns the latter, cannot have them supplied as global properties, and fails with
+      # MSB4186 when they are.
+      - name: Resolve version inputs
+        shell: bash
+        run: |
+          # Fail loudly rather than falling through to an empty version: a missing git history
+          # would otherwise quietly produce a nonsense package version.
+          set -euo pipefail
+
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            GIT_BRANCH="tags/$GITHUB_REF_NAME"
+            COMMITS=0
+          else
+            GIT_BRANCH="$GITHUB_REF_NAME"
+            LAST_TAG=$(git describe --tags --match "v*" --abbrev=0 2>/dev/null || echo "")
+            if [ -n "$LAST_TAG" ]; then
+              COMMITS=$(git rev-list --count "${LAST_TAG}..HEAD")
+            else
+              COMMITS=$(git rev-list --count HEAD)
+            fi
+          fi
+
+          GIT_COMMIT=$(git rev-parse --short HEAD)
+
+          echo "VERSION_ARGS=-p:CiBranch=$GIT_BRANCH -p:CiCommit=$GIT_COMMIT -p:CommitsSinceTag=$COMMITS" >> "$GITHUB_ENV"
+
+          echo "CiBranch        = $GIT_BRANCH"
+          echo "CiCommit        = $GIT_COMMIT"
+          echo "Last version tag= ${LAST_TAG:-<none>}"
+          echo "CommitsSinceTag = $COMMITS"
+
+      # Project by project: the solution also contains the sample. $VERSION_ARGS is unquoted on
+      # purpose, it holds several arguments (a git branch name cannot contain spaces).
+      - name: Build
+        shell: bash
+        run: |
+          set -euo pipefail
+          for project in src/*/*.csproj tests/*/*.csproj; do
+            dotnet build "$project" -c "$CONFIGURATION" $VERSION_ARGS
+          done
+
+      - name: Test
+        shell: bash
+        run: |
+          set -euo pipefail
+          for project in tests/*/*.csproj; do
+            dotnet test "$project" -c "$CONFIGURATION" --no-build $VERSION_ARGS
+          done
+
+      # What gets released: every project under src/. They share one version and are always
+      # released together. ci.yml and publish.yml push and attach every package packed here.
+      - name: Pack
+        id: pack
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for project in src/*/*.csproj; do
+            dotnet pack "$project" -c "$CONFIGURATION" --no-build -o artifacts/packages $VERSION_ARGS
+          done
+
+          # Every package carries the same version; read it off Core's.
+          PACKAGE=$(ls artifacts/packages/Honu.Maui.Core.*.nupkg | head -1)
+          VERSION=$(basename "$PACKAGE" .nupkg | sed 's/^Honu\.Maui\.Core\.//')
+
+          # Anything with a prerelease label is not a stable release: preview tags
+          # (v1.0.0-preview.1) and untagged snapshots carry one, only a plain tag (v1.0.0) does not.
+          case "$VERSION" in
+            *-*) PRERELEASE=true ;;
+            *)   PRERELEASE=false ;;
+          esac
+
+          echo "version=$VERSION"       >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+
+          echo "Packed $VERSION (prerelease=$PRERELEASE)"
+          ls -1 artifacts/packages
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/*.snupkg
+          if-no-files-found: error
+          retention-days: 7

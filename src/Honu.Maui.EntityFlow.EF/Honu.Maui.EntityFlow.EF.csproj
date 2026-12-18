@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>Entity Framework Core data adapter for Honu.Maui.EntityFlow.</Description>
+		<PackageTags>maui;workflow;efcore;entityframework</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Honu.Maui.EntityFlow\Honu.Maui.EntityFlow.csproj" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" />
+	</ItemGroup>
+
+</Project>
