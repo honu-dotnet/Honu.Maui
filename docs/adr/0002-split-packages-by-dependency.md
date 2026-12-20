@@ -34,7 +34,7 @@ the points where one plugs into another, not by inheritance or type checks.
 | `Honu.Maui.EntityFlow` | `IModelEntity`, workflow providers, registry, List/Detail/Edit contracts and view models, workflow interceptor, page controls ([0016](0016-entityflow-page-controls.md)) | Core, CommunityToolkit.Mvvm |
 | `Honu.Maui.EntityFlow.Xpo` | XPO data adapter | EntityFlow, DevExpress.Xpo |
 | `Honu.Maui.EntityFlow.OData` | OData data adapter | EntityFlow, PanoramicData.OData.Client |
-| `Honu.Maui.EntityFlow.EF` | EF Core data adapter | EntityFlow, EF Core |
+| `Honu.Maui.EntityFlow.EntityFrameworkCore` | EF Core data adapter | EntityFlow, EF Core |
 | `Honu.Maui.Popups` (optional) | Dialog with a result, wait form ([0008](0008-dialogs-out-of-navigation.md)) | Core, CommunityToolkit.Maui |
 
 **Rule for Core:** Core references nothing but MAUI. A feature that needs a third-party package

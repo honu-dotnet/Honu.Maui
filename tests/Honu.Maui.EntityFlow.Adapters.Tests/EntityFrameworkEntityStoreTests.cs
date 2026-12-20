@@ -1,11 +1,11 @@
 using Honu.Maui.EntityFlow;
-using Honu.Maui.EntityFlow.EF;
+using Honu.Maui.EntityFlow.EntityFrameworkCore;
 
 namespace Honu.Maui.Tests;
 
-public class EfEntityStoreTests
+public class EntityFrameworkEntityStoreTests
 {
-    private static EfEntityStore<ShopContext, Product> CreateStore(out ShopContextFactory factory)
+    private static EntityFrameworkEntityStore<ShopContext, Product> CreateStore(out ShopContextFactory factory)
     {
         factory = new ShopContextFactory(Guid.NewGuid().ToString());
         using (var db = factory.CreateDbContext())
@@ -18,13 +18,13 @@ public class EfEntityStoreTests
             db.SaveChanges();
         }
 
-        var options = new EfQueryOptions<Product>()
+        var options = new EntityFrameworkQueryOptions<Product>()
             .AddSort("name", "Name", q => q.OrderBy(p => p.Name))
             .AddSort("name_desc", "Name desc", q => q.OrderByDescending(p => p.Name))
             .UseSearch((q, text) => q.Where(p => p.Name.Contains(text)))
             .UseFilter((q, f) => f is ProductFilter { Prefix: { } prefix } ? q.Where(p => p.Name.StartsWith(prefix)) : q)
             .AddPreFilter("active", q => q.Where(p => p.Active));
-        return new EfEntityStore<ShopContext, Product>(factory, options);
+        return new EntityFrameworkEntityStore<ShopContext, Product>(factory, options);
     }
 
     [Fact]

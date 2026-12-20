@@ -38,7 +38,7 @@ The package layout, type inventory and milestones that follow from these records
    guarded back.
 3. **Honu.Maui.EntityFlow** ([0005](0005-small-viewmodel-contracts.md),
    [0009](0009-edit-context-typing.md)) - built only on the two packages above.
-4. Persistence adapters (`.Xpo`, `.OData`, `.EF`).
+4. Persistence adapters (`.Xpo`, `.OData`, `.EntityFrameworkCore`).
 
 ## Template
 

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<ItemGroup>
-		<ProjectReference Include="..\..\src\Honu.Maui.EntityFlow.EF\Honu.Maui.EntityFlow.EF.csproj" />
+		<ProjectReference Include="..\..\src\Honu.Maui.EntityFlow.EntityFrameworkCore\Honu.Maui.EntityFlow.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\src\Honu.Maui.EntityFlow.OData\Honu.Maui.EntityFlow.OData.csproj" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
 	</ItemGroup>

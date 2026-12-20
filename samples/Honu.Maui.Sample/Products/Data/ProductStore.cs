@@ -19,7 +19,7 @@ public static class ProductStore
             _ => new ProductContextFactory(Path.Combine(FileSystem.AppDataDirectory, "products.db")));
         services.AddSingleton<ProductService>();
 
-        return services.AddEfEntityStore<ProductContext, Product>(options => options
+        return services.AddEntityFrameworkEntityStore<ProductContext, Product>(options => options
             .AddSort(ManualOrder, "My order", q => q.OrderBy(p => p.Position))
             .AddSort("name", "Name", q => q.OrderBy(p => p.Name))
             .AddSort("price", "Price", q => q.OrderBy(p => p.Price).ThenBy(p => p.Name))

@@ -1,19 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Honu.Maui.EntityFlow.EF;
+namespace Honu.Maui.EntityFlow.EntityFrameworkCore;
 
 /// <summary>
 /// EF Core store. Lists read without tracking through a short-lived context; each edit session gets
 /// its own context and re-fetches the entity by primary key.
 /// </summary>
-public class EfEntityStore<TContext, TEntity> : IEntityStore<TEntity>
+public class EntityFrameworkEntityStore<TContext, TEntity> : IEntityStore<TEntity>
     where TContext : DbContext
     where TEntity : class, IModelEntity
 {
     /// <summary>
     /// Creates the store.
     /// </summary>
-    public EfEntityStore(IDbContextFactory<TContext> contextFactory, EfQueryOptions<TEntity> queryOptions)
+    public EntityFrameworkEntityStore(IDbContextFactory<TContext> contextFactory, EntityFrameworkQueryOptions<TEntity> queryOptions)
     {
         ArgumentNullException.ThrowIfNull(contextFactory);
         ArgumentNullException.ThrowIfNull(queryOptions);
@@ -29,7 +29,7 @@ public class EfEntityStore<TContext, TEntity> : IEntityStore<TEntity>
     /// <summary>
     /// Query translation.
     /// </summary>
-    protected EfQueryOptions<TEntity> QueryOptions { get; }
+    protected EntityFrameworkQueryOptions<TEntity> QueryOptions { get; }
 
     /// <inheritdoc />
     public IReadOnlyList<SortOption> SortOptions => QueryOptions.SortOptions;
@@ -83,7 +83,7 @@ public class EfEntityStore<TContext, TEntity> : IEntityStore<TEntity>
                     ?? throw new InvalidOperationException($"{typeof(TEntity).Name} no longer exists.");
             }
 
-            return new EfEditSession<TContext, TEntity>(dbContext, entity, isNew);
+            return new EntityFrameworkEditSession<TContext, TEntity>(dbContext, entity, isNew);
         }
         catch
         {

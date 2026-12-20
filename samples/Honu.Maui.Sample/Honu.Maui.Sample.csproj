@@ -38,7 +38,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Honu.Maui.EntityFlow\Honu.Maui.EntityFlow.csproj" />
-		<ProjectReference Include="..\..\src\Honu.Maui.EntityFlow.EF\Honu.Maui.EntityFlow.EF.csproj" />
+		<ProjectReference Include="..\..\src\Honu.Maui.EntityFlow.EntityFrameworkCore\Honu.Maui.EntityFlow.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\src\Honu.Maui.Popups\Honu.Maui.Popups.csproj" />
 	</ItemGroup>
 

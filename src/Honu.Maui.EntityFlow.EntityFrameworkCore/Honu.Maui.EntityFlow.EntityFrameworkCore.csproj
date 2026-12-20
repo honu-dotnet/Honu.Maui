@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<Description>Entity Framework Core data adapter for Honu.Maui.EntityFlow.</Description>
-		<PackageTags>maui;workflow;efcore;entityframework</PackageTags>
+		<PackageTags>maui;workflow;efcore;entityframework;entityframeworkcore;entity-framework-core</PackageTags>
 	</PropertyGroup>
 
 	<ItemGroup>

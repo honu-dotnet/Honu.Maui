@@ -1,18 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Honu.Maui.EntityFlow.EF;
+namespace Honu.Maui.EntityFlow.EntityFrameworkCore;
 
 /// <summary>
 /// Edit session over its own <typeparamref name="TContext"/> from <see cref="IDbContextFactory{TContext}"/>.
 /// </summary>
-public sealed class EfEditSession<TContext, TEntity> : IEntityEditSession<TEntity>
+public sealed class EntityFrameworkEditSession<TContext, TEntity> : IEntityEditSession<TEntity>
     where TContext : DbContext
     where TEntity : class, IModelEntity
 {
     /// <summary>
     /// Creates the session; it owns <paramref name="context"/>.
     /// </summary>
-    public EfEditSession(TContext context, TEntity entity, bool isNew)
+    public EntityFrameworkEditSession(TContext context, TEntity entity, bool isNew)
     {
         Context = context;
         Entity = entity;

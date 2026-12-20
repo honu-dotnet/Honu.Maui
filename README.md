@@ -35,7 +35,7 @@ builder
     .UseHonuNavigation()
     .UseHonuEntityFlow(options => options.AddProvider<ProductProvider>());
 
-builder.Services.AddEfEntityStore<AppDbContext, Product>(o => o
+builder.Services.AddEntityFrameworkEntityStore<AppDbContext, Product>(o => o
     .AddSort("name", "Name", q => q.OrderBy(p => p.Name))
     .UseSearch((q, text) => q.Where(p => p.Name.Contains(text))));
 ```
@@ -57,7 +57,7 @@ Take only what you need. Navigation, the toolbar and the wizard work without ent
 | `Honu.Maui.Core` | [Navigation][wiki-navigation] with results and back guards, for `NavigationPage` and Shell. A [toolbar][wiki-toolbar] that follows the view model. A [wizard][wiki-wizard] |
 | `Honu.Maui.Popups` | [Dialogs that return a value and a wait form][wiki-popups] |
 | `Honu.Maui.EntityFlow` | [List, detail and edit][wiki-entityflow] of your entities, with ready [controls][wiki-controls] |
-| `Honu.Maui.EntityFlow.EF` | Data from [Entity Framework Core][wiki-stores] |
+| `Honu.Maui.EntityFlow.EntityFrameworkCore` | Data from [Entity Framework Core][wiki-stores] |
 | `Honu.Maui.EntityFlow.Xpo` | Data from [DevExpress XPO][wiki-stores] |
 | `Honu.Maui.EntityFlow.OData` | Data from an [OData service][wiki-stores], with an [offline cache][wiki-offline] |
 
@@ -65,8 +65,8 @@ In XAML, all of them share one prefix: `xmlns:honu="http://schemas.slachta.eu/ho
 
 ## Status
 
-In preparation for the first release; the packages are not on nuget.org yet. The sample runs on Android and Windows.
-iOS has not been tried yet; reports from anyone who runs it are welcome.
+Preview; the packages are on [nuget.org][nuget] as `1.0.0-preview.1`. The sample runs on Android and Windows.
+iOS has not been tried yet; reports from anyone who runs it are welcome in [Discussions][discussions].
 
 Only `Honu.Maui.Core` supports trimming and NativeAOT.
 
@@ -115,6 +115,7 @@ Released under the [MIT license][license].
 [add-entity]: https://github.com/honu-dotnet/Honu.Maui/blob/main/docs/ai/add-entity.md
 [adr]: https://github.com/honu-dotnet/Honu.Maui/blob/main/docs/adr/README.md
 [layout]: https://github.com/honu-dotnet/Honu.Maui/blob/main/docs/layout.md
+[discussions]: https://github.com/honu-dotnet/Honu.Starter/discussions
 
 [nuget]: https://www.nuget.org/packages/Honu.Maui.Core/
 [nuget-badge]: https://img.shields.io/nuget/vpre/Honu.Maui.Core.svg

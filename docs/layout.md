@@ -23,7 +23,7 @@ Honu.Maui/
     Honu.Maui.Popups/                    dialog with a result and wait form
     Honu.Maui.EntityFlow/                workflow; Controls/ holds the page controls
     Honu.Maui.EntityFlow.Xpo/
-    Honu.Maui.EntityFlow.EF/
+    Honu.Maui.EntityFlow.EntityFrameworkCore/
     Honu.Maui.EntityFlow.OData/
   tests/
     Shared/                              dispatcher stubs, FakeNavigationHost; linked into the test projects
@@ -47,12 +47,12 @@ extensions live in `Microsoft.Maui.Hosting`. Only Core sets `IsAotCompatible`.
 ## Dependency graph
 
 ```
-Honu.Maui.Core             → Microsoft.Maui.Controls (nothing else, ADR 0002; Navigation, Toolbar, Wizard)
-Honu.Maui.Popups           → Honu.Maui.Core, CommunityToolkit.Maui
-Honu.Maui.EntityFlow       → Honu.Maui.Core, CommunityToolkit.Mvvm
-Honu.Maui.EntityFlow.Xpo   → Honu.Maui.EntityFlow, DevExpress.Xpo
-Honu.Maui.EntityFlow.EF    → Honu.Maui.EntityFlow, Microsoft.EntityFrameworkCore
-Honu.Maui.EntityFlow.OData → Honu.Maui.EntityFlow, PanoramicData.OData.Client
+Honu.Maui.Core                           → Microsoft.Maui.Controls (nothing else, ADR 0002; Navigation, Toolbar, Wizard)
+Honu.Maui.Popups                         → Honu.Maui.Core, CommunityToolkit.Maui
+Honu.Maui.EntityFlow                     → Honu.Maui.Core, CommunityToolkit.Mvvm
+Honu.Maui.EntityFlow.Xpo                 → Honu.Maui.EntityFlow, DevExpress.Xpo
+Honu.Maui.EntityFlow.EntityFrameworkCore → Honu.Maui.EntityFlow, Microsoft.EntityFrameworkCore
+Honu.Maui.EntityFlow.OData               → Honu.Maui.EntityFlow, PanoramicData.OData.Client
 ```
 
 All packages need `Microsoft.Maui.Controls` 11.0.20 or newer. `System.Security.Cryptography.Pkcs` is pinned in the XPO
@@ -215,7 +215,7 @@ Member names and defaults of the base view models are fixed by
 | Package / namespace | Types | Notes |
 | --- | --- | --- |
 | `Honu.Maui.EntityFlow.Xpo` | `XpoEntityStore<TEntity>`, `XpoEditSession<TEntity>`, `XpoQueryOptions<TEntity>`, `UseHonuEntityFlowXpo(Func<UnitOfWork>)`, `AddXpoEntityStore<TEntity>(…)`, also keyed | list `UnitOfWork` recreated on reload; `UnitOfWork` per edit session; replaces static `WorkflowUoWFactory` |
-| `Honu.Maui.EntityFlow.EF` | `EfEntityStore<TContext,TEntity>`, `EfEditSession<TContext,TEntity>`, `EfQueryOptions<TEntity>`, `UseHonuEntityFlowEF<TContext>()`, `AddEfEntityStore<TContext,TEntity>(…)`, also keyed | `IDbContextFactory<TContext>`; no-tracking lists; context per edit session |
+| `Honu.Maui.EntityFlow.EntityFrameworkCore` | `EntityFrameworkEntityStore<TContext,TEntity>`, `EntityFrameworkEditSession<TContext,TEntity>`, `EntityFrameworkQueryOptions<TEntity>`, `UseHonuEntityFlowEntityFramework<TContext>()`, `AddEntityFrameworkEntityStore<TContext,TEntity>(…)`, also keyed | `IDbContextFactory<TContext>`; no-tracking lists; context per edit session |
 | `Honu.Maui.EntityFlow.OData` | `ODataEntityStore<TEntity>`, `ODataEditSession<TEntity>`, `ODataQueryOptions<TEntity>`, `UseHonuEntityFlowOData(Func<IServiceProvider, ODataClient>)`, `AddODataEntityStore<TEntity>(…)`, also keyed | PanoramicData `ODataClient`; options over `ODataQueryBuilder<T>` (typed `Filter`/`OrderBy`, values encoded by the client; raw strings as shortcuts), filters joined with `and`; key from `IIntIdentifiedObject` or `UseKey`; POST new / PATCH whole entity, then re-read; connectivity check |
 
 ## Milestones

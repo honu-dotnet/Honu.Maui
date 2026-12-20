@@ -1,5 +1,5 @@
 using Honu.Maui.EntityFlow;
-using Honu.Maui.EntityFlow.EF;
+using Honu.Maui.EntityFlow.EntityFrameworkCore;
 using Honu.Maui.EntityFlow.OData;
 using Microsoft.EntityFrameworkCore;
 using PanoramicData.OData.Client;
@@ -23,10 +23,10 @@ public class KeyedStoreTests
 
         var services = new ServiceCollection()
             .AddSingleton<IDbContextFactory<ShopContext>>(factory)
-            .AddEfEntityStore<ShopContext, Product>(o => o
+            .AddEntityFrameworkEntityStore<ShopContext, Product>(o => o
                 .AddSort("name", "Name", q => q.OrderBy(p => p.Name))
                 .UseSearch((q, text) => q.Where(p => p.Name.Contains(text))))
-            .AddEfEntityStore<ShopContext, Product>("picker", o => o
+            .AddEntityFrameworkEntityStore<ShopContext, Product>("picker", o => o
                 .AddSort("name_desc", "Name desc", q => q.OrderByDescending(p => p.Name))
                 .UseSearch((q, text) => q.Where(p => p.Name.StartsWith(text))))
             .BuildServiceProvider();
@@ -42,7 +42,7 @@ public class KeyedStoreTests
         Assert.Empty((await picker.QueryAsync(new EntityQuery { SearchText = "pple" })).Items);
 
         Assert.NotSame(picker, services.GetRequiredKeyedService<IEntityStore<Product>>("picker"));
-        Assert.Equal("name", Assert.Single(services.GetRequiredService<EfQueryOptions<Product>>().SortOptions).Key);
+        Assert.Equal("name", Assert.Single(services.GetRequiredService<EntityFrameworkQueryOptions<Product>>().SortOptions).Key);
     }
 
     [Fact]

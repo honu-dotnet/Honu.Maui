@@ -4,7 +4,7 @@
     <Project Path="src/Honu.Maui.Popups/Honu.Maui.Popups.csproj" />
     <Project Path="src/Honu.Maui.EntityFlow/Honu.Maui.EntityFlow.csproj" />
     <Project Path="src/Honu.Maui.EntityFlow.Xpo/Honu.Maui.EntityFlow.Xpo.csproj" />
-    <Project Path="src/Honu.Maui.EntityFlow.EF/Honu.Maui.EntityFlow.EF.csproj" />
+    <Project Path="src/Honu.Maui.EntityFlow.EntityFrameworkCore/Honu.Maui.EntityFlow.EntityFrameworkCore.csproj" />
     <Project Path="src/Honu.Maui.EntityFlow.OData/Honu.Maui.EntityFlow.OData.csproj" />
   </Folder>
   <Folder Name="/tests/">

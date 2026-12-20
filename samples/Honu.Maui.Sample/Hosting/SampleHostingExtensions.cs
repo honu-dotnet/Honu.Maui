@@ -29,7 +29,7 @@ public static class SampleHostingExtensions
             .UseHonuPopups()
             .UseHonuWizard()
             .UseHonuEntityFlow(ConfigureEntityFlow)
-            .UseHonuEntityFlowEF<ProductContext>()
+            .UseHonuEntityFlowEntityFramework<ProductContext>()
             .ConfigureFonts(fonts => fonts
                 .AddFont("OpenSans-Regular.ttf", "OpenSansRegular")
                 .AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold"));

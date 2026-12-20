@@ -123,14 +123,14 @@ elsewhere, follow that. The examples below show only the method's body:
 public static class ProductStore
 {
     public static IServiceCollection AddProductStore(this IServiceCollection services)
-        => services.AddEfEntityStore<AppDbContext, Product>(o => o /* … */);
+        => services.AddEntityFrameworkEntityStore<AppDbContext, Product>(o => o /* … */);
 }
 ```
 
-EF Core (`Honu.Maui.EntityFlow.EF`, after `UseHonuEntityFlowEF<TContext>()`):
+EF Core (`Honu.Maui.EntityFlow.EntityFrameworkCore`, after `UseHonuEntityFlowEntityFramework<TContext>()`):
 
 ```csharp
-services.AddEfEntityStore<AppDbContext, Product>(o => o
+services.AddEntityFrameworkEntityStore<AppDbContext, Product>(o => o
     .AddSort("name", "Name", q => q.OrderBy(p => p.Name))
     .AddSort("price", "Price", q => q.OrderBy(p => p.Price).ThenBy(p => p.Name))
     .UseSearch((q, text) => q.Where(p => p.Name.Contains(text)))
@@ -159,7 +159,7 @@ options, override `GetSortOptions()` in its view model. If it must search or sor
 register another store under a key. All three adapters have this overload:
 
 ```csharp
-services.AddEfEntityStore<AppDbContext, Product>("picker", o => o
+services.AddEntityFrameworkEntityStore<AppDbContext, Product>("picker", o => o
     .AddSort("code", "Code", q => q.OrderBy(p => p.Code))
     .UseSearch((q, text) => q.Where(p => p.Code.StartsWith(text))));
 ```
